@@ -1,0 +1,61 @@
+{% set name = "ml-datasets" %}
+{% set pypi_name = "ml_datasets" %}
+{% set version = "0.2.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ pypi_name[0] }}/{{ pypi_name }}/{{ pypi_name }}-{{ version }}.tar.gz
+  sha256: 1613d4c1bcab27f35aa0274f2808e330b5da7ea1efc5f364fe2b0025a84eb160
+
+build:
+  number: 0
+  skip: True  # [py<38]
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python
+    - pip
+    - setuptools
+    - wheel
+  run:
+    - python
+    - cloudpickle >=2.2
+    - numpy >=1.18
+    - tqdm >=4.10.0,<5.0.0
+    - srsly >=1.0.1,<4.0.0
+    - catalogue >=0.2.0,<3.0.0
+
+test:
+  source_files:
+    - ml_datasets/test
+  imports:
+    - ml_datasets
+  requires:
+    - pip
+    - pytest
+  commands:
+    - pip check
+    # Network-backed loaders; several tests are skip/xfail upstream.
+    - python -m pytest --tb=native -v ml_datasets/test
+
+about:
+  home: https://github.com/explosion/ml-datasets
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Machine Learning dataset loaders
+  description: |
+    Machine learning dataset loaders for testing and example scripts
+    (IMDB, MNIST, Universal Dependencies, and more).
+  doc_url: https://github.com/explosion/ml-datasets
+  dev_url: https://github.com/explosion/ml-datasets
+
+extra:
+  recipe-maintainers:
+    - honnibal
+    - ines
+    - adrianeboyd
